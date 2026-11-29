@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, CalendarDays, Plus } from 'lucide-react'
 import { Link } from 'react-router'
-import { ActionLink, Notice } from '../shared/ui'
+import { ActionLink } from '../shared/ui'
 import { addDays, dateKey, dayFormat, monday, weekdayFormat } from './dates'
 import { MealDialog } from './MealDialog'
-import { mealKey, slotLabel, slots, usePlan, usePreferences, type Meal } from './store'
+import { mealKey, slotLabel, slots, usePlan, type Meal } from './store'
 
 export function Planner() {
-  const { role, setRole } = usePreferences()
   const items = usePlan((state) => state.items)
   const [offset, setOffset] = useState(0)
   const [editing, setEditing] = useState<Meal | null>(null)
@@ -25,13 +24,6 @@ export function Planner() {
       <h1 tabIndex={-1}>Мій тиждень</h1>
       <p>Розклади улюблені страви по днях і переглядай калорійність запланованих порцій.</p>
     </div>
-    {role === 'guest' ? <Notice title="Гість може переглядати каталог.">
-      <p>Увімкни режим планувальника, щоб зберігати рецепти й наповнювати меню.</p>
-      <button className="button button--primary" onClick={() => {
-        setRole('planner')
-        document.querySelector<HTMLElement>('#main h1')?.focus()
-      }}>Увімкнути планувальник</button>
-    </Notice> : <>
       <div className="week-bar">
         <div className="week-bar__date" role="status">
           <CalendarDays size={20} aria-hidden="true" />
@@ -77,6 +69,5 @@ export function Planner() {
         })}
       </div>
       {editing && <MealDialog meal={editing} edit close={() => setEditing(null)} saved={setMessage} />}
-    </>}
   </section>
 }

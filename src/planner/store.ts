@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { z } from 'zod'
+import { canPlan } from '../auth/session'
 
 export const slots = ['breakfast', 'lunch', 'dinner'] as const
 export const slotLabel = { breakfast: 'Сніданок', lunch: 'Обід', dinner: 'Вечеря' }
@@ -22,31 +23,26 @@ const entrySchema = mealSchema.extend({
 })
 export type Meal = z.infer<typeof entrySchema>
 
-type Role = 'guest' | 'planner'
 type Preferences = {
-  role: Role
   theme: 'light' | 'dark'
   favorites: number[]
-  setRole: (role: Role) => void
   toggleTheme: () => void
   toggleFavorite: (id: number) => void
 }
 
-export const usePreferences = create<Preferences>()(persist((set, get) => ({
-  role: 'guest',
+export const usePreferences = create<Preferences>()(persist((set) => ({
   theme: typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
   favorites: [],
-  setRole: (role) => set({ role }),
   toggleTheme: () => set(({ theme }) => ({ theme: theme === 'light' ? 'dark' : 'light' })),
   toggleFavorite: (id) => {
-    if (get().role !== 'planner') return
+    if (!canPlan()) return
     set(({ favorites }) => ({
       favorites: favorites.includes(id) ? favorites.filter((item) => item !== id) : [...favorites, id],
     }))
   },
 }), {
   name: 'tarilka:preferences',
-  partialize: ({ role, theme, favorites }) => ({ role, theme, favorites }),
+  partialize: ({ theme, favorites }) => ({ theme, favorites }),
 }))
 
 const planKey = 'tarilka:plan'
@@ -76,7 +72,7 @@ export const usePlan = create<Plan>((set) => {
   return {
     items,
     change(operation) {
-      if (usePreferences.getState().role !== 'planner') throw new Error('Увімкніть режим планувальника.')
+      if (!canPlan()) throw new Error('Увійдіть, щоб змінити меню.')
       const next = readPlan()
       if ('save' in operation) {
         const meal = entrySchema.parse(operation.save)

@@ -25,6 +25,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return
 
   const url = new URL(request.url)
+  if (url.origin === root.origin && url.pathname === '/api/session') return
   if (url.href.startsWith(root.href)) {
     event.respondWith(caches.open(shell).then(async (cache) => {
       if (request.mode === 'navigate') {

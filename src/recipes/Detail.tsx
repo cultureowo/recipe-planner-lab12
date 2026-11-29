@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Plus, UsersRound } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { MealDialog } from '../planner/MealDialog'
-import { usePreferences } from '../planner/store'
+import { useSession } from '../auth/session'
 import { ActionLink, Notice, Photo } from '../shared/ui'
 import { detailQuery, recipesQuery } from './queries'
 import { FavoriteButton, RecipeFacts } from './RecipeCard'
@@ -19,7 +19,7 @@ export function Detail() {
 function RecipeDetail({ id }: { id: number }) {
   const client = useQueryClient()
   const query = useQuery(detailQuery(id, client.getQueryData(recipesQuery.queryKey)))
-  const { role, setRole } = usePreferences()
+  const status = useSession((state) => state.status)
   const [open, setOpen] = useState(false)
   const [message, setMessage] = useState('')
   const recipe = query.data
@@ -46,12 +46,11 @@ function RecipeDetail({ id }: { id: number }) {
         <RecipeFacts recipe={recipe} />
         <p className="detail__servings"><UsersRound size={17} aria-hidden="true" />{recipe.portions} порції за рецептом</p>
         <div className="detail__actions">
-          {role === 'planner' ? <button className="button button--primary" onClick={() => { setMessage(''); setOpen(true) }}>
+          {status === 'member' ? <button className="button button--primary" onClick={() => { setMessage(''); setOpen(true) }}>
             <Plus size={18} aria-hidden="true" />Додати в меню
-          </button> : <button className="button button--primary"
-            onClick={(event) => { setRole('planner'); event.currentTarget.blur(); document.querySelector<HTMLElement>('.detail h1')?.focus() }}>
-            Увімкнути планувальник
-          </button>}
+          </button> : <Link className="button button--primary" to="/login" state={{ from: '/recipes/' + recipe.id }}>
+            Увійти, щоб додати в меню
+          </Link>}
           <FavoriteButton recipe={recipe} />
         </div>
         <div role="status">{message && <p className="success">{message} <Link to="/planner">Відкрити мій тиждень</Link></p>}</div>
@@ -67,7 +66,7 @@ function RecipeDetail({ id }: { id: number }) {
         <ol className="steps">{recipe.steps.map((step, index) => <li key={index}>{step}</li>)}</ol>
       </section>
     </div>
-    {open && role === 'planner' && <MealDialog meal={{ recipeId: recipe.id, name: recipe.name, calories: recipe.calories }}
+    {open && status === 'member' && <MealDialog meal={{ recipeId: recipe.id, name: recipe.name, calories: recipe.calories }}
       close={() => setOpen(false)} saved={setMessage} />}
   </article>
 }

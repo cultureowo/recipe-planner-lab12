@@ -5,6 +5,8 @@ import { HashRouter, Route, Routes } from 'react-router'
 import { Layout, Missing } from './shared/Layout'
 import { Catalog, Favorites } from './recipes/Catalog'
 import { Notice } from './shared/ui'
+import { RequireSession, SignIn } from './auth/SignIn'
+import { refreshSession } from './auth/session'
 import './styles.scss'
 
 const Detail = lazy(() => import('./recipes/Detail').then(({ Detail }) => ({ default: Detail })))
@@ -16,6 +18,9 @@ const client = new QueryClient({
   },
 })
 
+void refreshSession()
+window.addEventListener('online', () => void refreshSession())
+
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={client}>
     <HashRouter>
@@ -23,8 +28,11 @@ createRoot(document.getElementById('root')!).render(
         <Route element={<Layout />}>
           <Route index element={<Catalog />} />
           <Route path="recipes/:id" element={<Suspense fallback={<Notice title="Відкриваємо рецепт…" />}><Detail /></Suspense>} />
-          <Route path="favorites" element={<Favorites />} />
-          <Route path="planner" element={<Suspense fallback={<Notice title="Відкриваємо меню…" />}><Planner /></Suspense>} />
+          <Route path="login" element={<SignIn />} />
+          <Route element={<RequireSession />}>
+            <Route path="favorites" element={<Favorites />} />
+            <Route path="planner" element={<Suspense fallback={<Notice title="Відкриваємо меню…" />}><Planner /></Suspense>} />
+          </Route>
           <Route path="*" element={<Missing />} />
         </Route>
       </Routes>

@@ -26,7 +26,7 @@ function CatalogForm({ filters, tags, apply }: { filters: Filters; tags: string[
   const error = form.formState.errors.q
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
-      if (event.code !== 'Slash' || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return
+      if ((event.key !== '/' && event.code !== 'Slash') || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return
       if (event.target instanceof HTMLElement && event.target.closest('input, select, textarea, [contenteditable], dialog')) return
       event.preventDefault()
       search.current?.focus()
@@ -105,18 +105,22 @@ export function Catalog() {
   }
 
   return <>
-    <section className="hero" aria-labelledby="hero-title">
-      <div className="hero__copy">
-        <h1 id="hero-title">Що сьогодні<br /><em>на тарілці?</em></h1>
-        <p>Знаходь нові страви, зберігай улюблене й складай меню на тиждень.</p>
+    <section className="discover" aria-labelledby="discover-title">
+      <div className="discover__heading">
+        <div>
+          <h1 id="discover-title">Що сьогодні готуємо?</h1>
+          <p>Знаходь рецепти й збирай меню на свій тиждень.</p>
+        </div>
         <ActionLink to="/planner">Спланувати тиждень</ActionLink>
       </div>
-      <div className="hero__visual">
-        <Photo src={import.meta.env.BASE_URL + 'food/11.webp'} eager />
-        <Link className="hero__caption" to="/recipes/11">
-          <span><span className="eyebrow">Ідея для вечері</span><strong>Chicken Biryani</strong></span>
-          <ArrowUpRight size={21} aria-hidden="true" />
-        </Link>
+      <div className="discover__picks" aria-label="Ідеї для меню">
+        {[[6, 'Легкий обід', 'Quinoa Salad'], [11, 'Ситна вечеря', 'Chicken Biryani'], [3, 'До чаю', 'Chocolate Chip Cookies']].map(([id, label, name]) =>
+          <Link className="pick" key={id} to={'/recipes/' + id}>
+            <Photo src={import.meta.env.BASE_URL + 'food/' + id + '.webp'} eager />
+            <span className="pick__copy"><span className="eyebrow">{label}</span><strong>{name}</strong></span>
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>,
+        )}
       </div>
     </section>
 
@@ -155,14 +159,12 @@ export function Catalog() {
 }
 
 export function Favorites() {
-  const { role, favorites, setRole } = usePreferences()
+  const favorites = usePreferences((state) => state.favorites)
   const catalog = useQuery(recipesQuery)
   const items = (catalog.data ?? []).filter((recipe) => favorites.includes(recipe.id))
   return <section>
     <div className="page-heading"><h1>Обране</h1><p>Рецепти, до яких хочеться повернутися.</p></div>
-    {role === 'guest' ? <Notice title="Обране доступне в режимі планувальника.">
-      <button className="button button--primary" onClick={() => setRole('planner')}>Увімкнути планувальник</button>
-    </Notice> : items.length ? <div className="recipe-grid">{items.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} />)}</div>
+    {items.length ? <div className="recipe-grid">{items.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} />)}</div>
       : <Notice title="Тут поки порожньо."><ActionLink to="/">Переглянути рецепти</ActionLink></Notice>}
   </section>
 }

@@ -16,5 +16,5 @@ export default tseslint.config(
       'react-hooks/exhaustive-deps': 'error',
     },
   },
-  { files: ['vite.config.ts'], languageOptions: { globals: globals.node } },
+  { files: ['vite.config.ts', 'api/**/*.ts'], languageOptions: { globals: globals.node } },
 )

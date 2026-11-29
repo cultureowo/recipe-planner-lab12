@@ -1,15 +1,22 @@
 import { Bookmark, Clock3, Flame } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
+import { useSession } from '../auth/session'
 import type { Recipe } from './repository'
 import { usePreferences } from '../planner/store'
 import { Photo } from '../shared/ui'
 
 export function FavoriteButton({ recipe }: { recipe: Recipe }) {
-  const { role, favorites, toggleFavorite } = usePreferences()
+  const { favorites, toggleFavorite } = usePreferences()
+  const status = useSession((state) => state.status)
+  const { pathname, search } = useLocation()
   const active = favorites.includes(recipe.id)
+  if (status !== 'member') return <Link className="icon-button favorite-button" to="/login"
+    state={{ from: pathname + search }} aria-label={'Увійти, щоб зберегти: ' + recipe.name}>
+    <Bookmark size={20} aria-hidden="true" />
+  </Link>
   return <button className="icon-button favorite-button" type="button"
     aria-label={'Зберегти в обране: ' + recipe.name} aria-pressed={active}
-    disabled={role === 'guest'} onClick={() => toggleFavorite(recipe.id)}>
+    onClick={() => toggleFavorite(recipe.id)}>
     <Bookmark size={20} fill={active ? 'currentColor' : 'none'} aria-hidden="true" />
   </button>
 }
