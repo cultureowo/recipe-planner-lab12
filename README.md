@@ -36,4 +36,11 @@ React 19, TypeScript, React Router, TanStack Query, Zustand, React Hook Form, Zo
 
 **[Відкрити Meal Mood на Vercel](https://recipe-planner-lab12.vercel.app/)**
 
+### Навчальний акаунт
+
+- Логін — `Diana`
+- Пароль — `admin`
+
+Натисніть «Мій тиждень», увійдіть і додайте рецепт до меню. Обране й план зберігаються окремо в кожному браузері.
+
 Фронтенд і серверний маршрут `/api/session` працюють на одному домені. Для нового розгортання використайте конфігурацію `vercel.json`, Node.js 24 і серверну змінну `SESSION_SECRET` з випадковим значенням щонайменше 32 символи. [Документація Vite на Vercel](https://vercel.com/docs/frameworks/frontend/vite).
