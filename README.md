@@ -34,4 +34,6 @@ React 19, TypeScript, React Router, TanStack Query, Zustand, React Hook Form, Zo
 
 ## Розгортання
 
-Для спільного хостингу фронтенду та `/api/session` підготовлено `vercel.json`. Імпортуйте гілку `lab-12` у Vercel як Vite-проєкт, використайте Node.js 24 і встановіть серверну змінну `SESSION_SECRET` з випадковим значенням щонайменше 32 символи. Після розгортання адреса з'явиться в Vercel Deployments. [Документація Vite на Vercel](https://vercel.com/docs/frameworks/frontend/vite).
+**[Відкрити Meal Mood на Vercel](https://recipe-planner-lab12.vercel.app/)**
+
+Фронтенд і серверний маршрут `/api/session` працюють на одному домені. Для нового розгортання використайте конфігурацію `vercel.json`, Node.js 24 і серверну змінну `SESSION_SECRET` з випадковим значенням щонайменше 32 символи. [Документація Vite на Vercel](https://vercel.com/docs/frameworks/frontend/vite).
